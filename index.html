@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>海洋冒险：啊迪的海底奔跑</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+            background: linear-gradient(to bottom, #0a3d62, #079992);
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 500px;
+            height: 90vh;
+            max-height: 800px;
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            background-color: rgba(0, 0, 0, 0.3);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background: rgba(9, 53, 89, 0.8);
+            border-bottom: 3px solid #0c2461;
+        }
+
+        .health-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .health-bar {
+            width: 150px;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid white;
+        }
+
+        .health-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(to right, #e74c3c, #2ecc71);
+            transition: width 0.3s;
+        }
+
+        .score-container {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .coin-count {
+            color: #f1c40f;
+        }
+
+        .game-canvas-container {
+            position: relative;
+            width: 100%;
+            height: calc(100% - 130px);
+            overflow: hidden;
+        }
+
+        #game-canvas {
+            background: linear-gradient(to bottom, #1e5799 0%, #207cca 50%, #0a3d62 100%);
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px;
+            background: rgba(9, 53, 89, 0.8);
+            border-top: 3px solid #0c2461;
+        }
+
+        .control-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            font-size: 2rem;
+            color: #0a3d62;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.1s;
+            user-select: none;
+        }
+
+        .control-btn:active {
+            transform: scale(0.9);
+            background: rgba(200, 200, 200, 0.9);
+        }
+
+        .pause-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            font-size: 1.5rem;
+            color: #0a3d62;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .game-over-screen, .start-screen, .pause-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .screen-title {
+            font-size: 2.5rem;
+            color: #4bcffa;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(75, 207, 250, 0.7);
+        }
+
+        .screen-text {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            max-width: 80%;
+            line-height: 1.5;
+        }
+
+        .screen-btn {
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            background: linear-gradient(to right, #4bcffa, #0abde3);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            margin-top: 20px;
+            transition: all 0.2s;
+        }
+
+        .screen-btn:active {
+            transform: scale(0.95);
+        }
+
+        .animal-count {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .animal-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            max-width: 90%;
+        }
+
+        .instructions p {
+            margin: 8px 0;
+        }
+
+        .instruction-key {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 3px 8px;
+            border-radius: 5px;
+            margin: 0 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 500px) {
+            .game-container {
+                height: 95vh;
+            }
+            
+            .control-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            
+            .screen-title {
+                font-size: 2rem;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s;
+        }
+
+        /* 金币收集效果 */
+        .collect-effect {
+            position: absolute;
+            color: #f1c40f;
+            font-size: 1.5rem;
+            font-weight: bold;
+            z-index: 50;
+            pointer-events: none;
+            animation: floatUp 1s forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+        
+        /* 游戏难度指示器 */
+        .difficulty-indicator {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="health-container">
+                <i class="fas fa-heart" style="color:#e74c3c; font-size: 1.5rem;"></i>
+                <div class="health-bar">
+                    <div class="health-fill" id="health-bar"></div>
+                </div>
+            </div>
+            <div class="score-container">
+                金币: <span class="coin-count" id="coin-count">0</span>
+            </div>
+        </div>
+        
+        <div class="game-canvas-container">
+            <canvas id="game-canvas"></canvas>
+            <button class="pause-btn" id="pause-btn">
+                <i class="fas fa-pause"></i>
+            </button>
+            <div class="difficulty-indicator">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>简单模式</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="control-btn" id="left-btn">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <button class="control-btn" id="up-btn">
+                <i class="fas fa-arrow-up"></i>
+            </button>
+            <button class="control-btn" id="down-btn">
+                <i class="fas fa-arrow-down"></i>
+            </button>
+            <button class="control-btn" id="right-btn">
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        
+        <!-- 开始屏幕 -->
+        <div class="start-screen fade-in" id="start-screen">
+            <h1 class="screen-title pulse">海洋冒险</h1>
+            <div class="instructions">
+                <p>帮助 <strong>啊迪</strong> 在海底世界奔跑冒险！</p>
+                <p>收集 <span class="instruction-key"><i class="fas fa-coins" style="color:gold"></i> 金币</span> 恢复生命值</p>
+                <p>躲避 <span class="instruction-key"><i class="fas fa-fish"></i> 海洋动物</span> 避免受伤</p>
+                <p style="color: #4bcffa; font-weight: bold;">
+                    <i class="fas fa-star"></i> 难度调整：<br>
+                    • 每次受伤只减少2%生命值<br>
+                    • 海洋动物移动速度降低5%
+                </p>
+                <p>生命值归零游戏结束</p>
+            </div>
+            <div class="animal-count">
+                <div class="animal-icon"><i class="fas fa-fish"></i></div>
+                <div class="animal-icon"><i class="fas fa-shrimp"></i></div>
+                <div class="animal-icon"><i class="fas fa-octopus"></i></div>
+                <div class="animal-icon"><i class="fas fa-dolphin"></i></div>
+                <div class="animal-icon"><i class="fas fa-stingray"></i></div>
+                <div class="animal-icon"><i class="fas fa-crab"></i></div>
+            </div>
+            <button class="screen-btn" id="start-btn">开始游戏</button>
+        </div>
+        
+        <!-- 暂停屏幕 -->
+        <div class="pause-screen hidden" id="pause-screen">
+            <h1 class="screen-title">游戏暂停</h1>
+            <p class="screen-text">游戏已暂停，点击继续按钮回到游戏</p>
+            <button class="screen-btn" id="resume-btn">继续游戏</button>
+            <button class="screen-btn" id="restart-btn" style="background: linear-gradient(to right, #e74c3c, #c0392b); margin-top: 10px;">重新开始</button>
+        </div>
+        
+        <!-- 游戏结束屏幕 -->
+        <div class="game-over-screen hidden" id="game-over-screen">
+            <h1 class="screen-title">游戏结束</h1>
+            <p class="screen-text">啊迪被海洋动物撞倒了！</p>
+            <h2 id="final-score">金币: 0</h2>
+            <button class="screen-btn" id="play-again-btn">再来一次</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏配置 - 已调整参数
+        const config = {
+            player: {
+                size: 40,
+                speed: 5,
+                color: '#4bcffa'
+            },
+            health: {
+                max: 100,
+                decreaseOnHit: 2, // 从10%调整为2%
+                increaseOnCoin: 10
+            },
+            coin: {
+                size: 20,
+                color: '#f1c40f',
+                count: 10
+            },
+            animal: {
+                count: 6,
+                size: 35,
+                minSpeed: 0.95, // 原来1.0，减慢5%
+                maxSpeed: 2.85  // 原来3.0，减慢5%
+            }
+        };
+
+        // 游戏状态
+        let gameState = {
+            running: false,
+            paused: false,
+            gameOver: false,
+            health: config.health.max,
+            coins: 0,
+            lastTime: 0
+        };
+
+        // 获取DOM元素
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const healthBar = document.getElementById('health-bar');
+        const coinCountElement = document.getElementById('coin-count');
+        const startScreen = document.getElementById('start-screen');
+        const pauseScreen = document.getElementById('pause-screen');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const resumeBtn = document.getElementById('resume-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        const finalScoreElement = document.getElementById('final-score');
+        
+        // 控制按钮
+        const leftBtn = document.getElementById('left-btn');
+        const rightBtn = document.getElementById('right-btn');
+        const upBtn = document.getElementById('up-btn');
+        const downBtn = document.getElementById('down-btn');
+
+        // 游戏对象
+        let player = {
+            x: 0,
+            y: 0,
+            width: config.player.size,
+            height: config.player.size,
+            speed: config.player.speed,
+            color: config.player.color
+        };
+
+        let coins = [];
+        let animals = [];
+
+        // 按键状态
+        let keys = {
+            ArrowLeft: false,
+            ArrowRight: false,
+            ArrowUp: false,
+            ArrowDown: false
+        };
+
+        // 初始化游戏
+        function initGame() {
+            // 设置画布尺寸
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // 初始化玩家位置
+            player.x = canvas.width / 2 - player.width / 2;
+            player.y = canvas.height / 2 - player.height / 2;
+            
+            // 初始化金币
+            coins = [];
+            for (let i = 0; i < config.coin.count; i++) {
+                createCoin();
+            }
+            
+            // 初始化海洋动物 - 速度已降低5%
+            animals = [];
+            const animalTypes = [
+                { icon: '🐠', color: '#FF6B6B', name: '红鱼' },
+                { icon: '🐟', color: '#4ECDC4', name: '蓝鱼' },
+                { icon: '🦑', color: '#556270', name: '乌贼' },
+                { icon: '🐡', color: '#C7F464', name: '河豚' },
+                { icon: '🦀', color: '#FF8A80', name: '螃蟹' },
+                { icon: '🦈', color: '#95A5A6', name: '鲨鱼' }
+            ];
+            
+            for (let i = 0; i < config.animal.count; i++) {
+                const type = animalTypes[i % animalTypes.length];
+                createAnimal(type);
+            }
+            
+            // 重置游戏状态
+            gameState.health = config.health.max;
+            gameState.coins = 0;
+            gameState.running = true;
+            gameState.paused = false;
+            gameState.gameOver = false;
+            
+            updateUI();
+            
+            // 隐藏所有屏幕
+            startScreen.classList.add('hidden');
+            pauseScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+        }
+
+        // 调整画布大小
+        function resizeCanvas() {
+            const container = document.querySelector('.game-canvas-container');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+
+        // 创建金币
+        function createCoin() {
+            const size = config.coin.size;
+            coins.push({
+                x: Math.random() * (canvas.width - size),
+                y: Math.random() * (canvas.height - size),
+                width: size,
+                height: size,
+                color: config.coin.color,
+                collected: false
+            });
+        }
+
+        // 创建海洋动物 - 速度已降低5%
+        function createAnimal(type) {
+            const size = config.animal.size;
+            // 使用调整后的速度范围
+            const speed = config.animal.minSpeed + Math.random() * (config.animal.maxSpeed - config.animal.minSpeed);
+            const angle = Math.random() * Math.PI * 2;
+            
+            animals.push({
+                x: Math.random() * (canvas.width - size),
+                y: Math.random() * (canvas.height - size),
+                width: size,
+                height: size,
+                speed: speed,
+                angle: angle,
+                color: type.color,
+                icon: type.icon,
+                name: type.name,
+                dx: Math.cos(angle) * speed,
+                dy: Math.sin(angle) * speed
+            });
+        }
+
+        // 更新玩家位置
+        function updatePlayer() {
+            if (keys.ArrowLeft && player.x > 0) {
+                player.x -= player.speed;
+            }
+            if (keys.ArrowRight && player.x < canvas.width - player.width) {
+                player.x += player.speed;
+            }
+            if (keys.ArrowUp && player.y > 0) {
+                player.y -= player.speed;
+            }
+            if (keys.ArrowDown && player.y < canvas.height - player.height) {
+                player.y += player.speed;
+            }
+        }
+
+        // 更新海洋动物位置 - 速度已降低
+        function updateAnimals() {
+            for (let animal of animals) {
+                // 移动动物 - 使用降低后的速度
+                animal.x += animal.dx;
+                animal.y += animal.dy;
+                
+                // 边界碰撞检测
+                if (animal.x <= 0 || animal.x >= canvas.width - animal.width) {
+                    animal.dx = -animal.dx;
+                    animal.angle = Math.atan2(animal.dy, animal.dx);
+                }
+                if (animal.y <= 0 || animal.y >= canvas.height - animal.height) {
+                    animal.dy = -animal.dy;
+                    animal.angle = Math.atan2(animal.dy, animal.dx);
+                }
+                
+                // 随机改变方向 - 频率稍微降低
+                if (Math.random() < 0.008) { // 从0.01降低到0.008
+                    animal.angle += (Math.random() - 0.5) * Math.PI / 2;
+                    animal.dx = Math.cos(animal.angle) * animal.speed;
+                    animal.dy = Math.sin(animal.angle) * animal.speed;
+                }
+            }
+        }
+
+        // 检测碰撞 - 扣血量已调整为2%
+        function checkCollisions() {
+            // 检测与金币的碰撞
+            for (let i = 0; i < coins.length; i++) {
+                const coin = coins[i];
+                if (!coin.collected && 
+                    player.x < coin.x + coin.width &&
+                    player.x + player.width > coin.x &&
+                    player.y < coin.y + coin.height &&
+                    player.y + player.height > coin.y) {
+                    
+                    // 收集金币
+                    coin.collected = true;
+                    gameState.coins++;
+                    gameState.health = Math.min(config.health.max, gameState.health + config.health.increaseOnCoin);
+                    
+                    // 创建收集效果
+                    createCollectEffect(coin.x, coin.y, '+10%');
+                    
+                    // 创建新金币
+                    setTimeout(() => {
+                        coin.x = Math.random() * (canvas.width - coin.width);
+                        coin.y = Math.random() * (canvas.height - coin.height);
+                        coin.collected = false;
+                    }, 1000);
+                    
+                    updateUI();
+                }
+            }
+            
+            // 检测与海洋动物的碰撞 - 扣血量减少到2%
+            for (let animal of animals) {
+                if (player.x < animal.x + animal.width &&
+                    player.x + player.width > animal.x &&
+                    player.y < animal.y + animal.height &&
+                    player.y + player.height > animal.y) {
+                    
+                    // 减少生命值 - 从10%减少到2%
+                    gameState.health -= config.health.decreaseOnHit;
+                    
+                    // 创建受伤效果
+                    createCollectEffect(player.x, player.y, `-${config.health.decreaseOnHit}%`, '#e74c3c');
+                    
+                    // 将玩家弹开（力度稍微减小）
+                    const dx = player.x - animal.x;
+                    const dy = player.y - animal.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance > 0) {
+                        player.x += (dx / distance) * 15; // 从20减少到15
+                        player.y += (dy / distance) * 15; // 从20减少到15
+                    }
+                    
+                    // 确保玩家在画布内
+                    player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
+                    player.y = Math.max(0, Math.min(canvas.height - player.height, player.y));
+                    
+                    updateUI();
+                    
+                    // 检查游戏是否结束
+                    if (gameState.health <= 0) {
+                        gameState.health = 0;
+                        gameOver();
+                    }
+                    
+                    // 防止连续碰撞
+                    break;
+                }
+            }
+        }
+
+        // 创建收集效果
+        let collectEffects = [];
+        function createCollectEffect(x, y, text, color = '#f1c40f') {
+            collectEffects.push({
+                x: x,
+                y: y,
+                text: text,
+                color: color,
+                life: 60, // 60帧
+                opacity: 1
+            });
+        }
+
+        // 更新收集效果
+        function updateCollectEffects() {
+            for (let i = collectEffects.length - 1; i >= 0; i--) {
+                const effect = collectEffects[i];
+                effect.life--;
+                effect.y -= 1;
+                effect.opacity = effect.life / 60;
+                
+                if (effect.life <= 0) {
+                    collectEffects.splice(i, 1);
+                }
+            }
+        }
+
+        // 绘制游戏
+        function draw() {
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制背景
+            drawBackground();
+            
+            // 绘制金币
+            for (let coin of coins) {
+                if (!coin.collected) {
+                    drawCoin(coin);
+                }
+            }
+            
+            // 绘制海洋动物 - 显示速度信息
+            for (let animal of animals) {
+                drawAnimal(animal);
+            }
+            
+            // 绘制玩家
+            drawPlayer();
+            
+            // 绘制收集效果
+            for (let effect of collectEffects) {
+                drawCollectEffect(effect);
+            }
+        }
+
+        // 绘制背景
+        function drawBackground() {
+            // 渐变背景
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#1e5799');
+            gradient.addColorStop(0.5, '#207cca');
+            gradient.addColorStop(1, '#0a3d62');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 海底气泡
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+            for (let i = 0; i < 20; i++) {
+                const radius = Math.random() * 5 + 2;
+                const x = Math.random() * canvas.width;
+                const y = (canvas.height + (Date.now() / 50 + i * 50) % (canvas.height + 100)) - 100;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // 绘制玩家
+        function drawPlayer() {
+            // 绘制玩家身体
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            
+            // 绘制玩家眼睛
+            ctx.fillStyle = 'white';
+            ctx.fillRect(player.x + player.width * 0.7, player.y + player.height * 0.2, 8, 8);
+            ctx.fillRect(player.x + player.width * 0.7, player.y + player.height * 0.5, 8, 8);
+            
+            // 绘制玩家名字
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('啊迪', player.x + player.width / 2, player.y - 10);
+            
+            // 绘制玩家轮廓
+            ctx.strokeStyle = '#0a3d62';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(player.x, player.y, player.width, player.height);
+            
+            // 显示生命值百分比
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${gameState.health}%`, player.x + player.width / 2, player.y + player.height + 15);
+        }
+
+        // 绘制金币
+        function drawCoin(coin) {
+            ctx.fillStyle = coin.color;
+            ctx.beginPath();
+            ctx.arc(coin.x + coin.width/2, coin.y + coin.height/2, coin.width/2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 金币光泽
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.beginPath();
+            ctx.arc(coin.x + coin.width/3, coin.y + coin.height/3, coin.width/5, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 金币符号
+            ctx.fillStyle = '#b7950b';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('¥', coin.x + coin.width/2, coin.y + coin.height/2);
+        }
+
+        // 绘制海洋动物
+        function drawAnimal(animal) {
+            // 绘制动物身体
+            ctx.fillStyle = animal.color;
+            ctx.beginPath();
+            ctx.ellipse(animal.x + animal.width/2, animal.y + animal.height/2, animal.width/2, animal.height/2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 绘制动物图标
+            ctx.fillStyle = 'white';
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(animal.icon, animal.x + animal.width/2, animal.y + animal.height/2);
+            
+            // 绘制动物轮廓
+            ctx.strokeStyle = '#0a3d62';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(animal.x + animal.width/2, animal.y + animal.height/2, animal.width/2, animal.height/2, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            // 绘制动物尾巴（指示方向）
+            const tailX = animal.x + animal.width/2 - Math.cos(animal.angle) * animal.width/2;
+            const tailY = animal.y + animal.height/2 - Math.sin(animal.angle) * animal.height/2;
+            
+            ctx.fillStyle = animal.color;
+            ctx.beginPath();
+            ctx.arc(tailX, tailY, animal.width/4, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 显示动物速度（调试用，可选）
+            if (Math.random() < 0.01) { // 偶尔显示
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                ctx.font = '10px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(`速度: ${animal.speed.toFixed(1)}`, animal.x + animal.width/2, animal.y - 10);
+            }
+        }
+
+        // 绘制收集效果
+        function drawCollectEffect(effect) {
+            ctx.fillStyle = effect.color.replace(')', `, ${effect.opacity})`).replace('rgb', 'rgba');
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(effect.text, effect.x, effect.y);
+        }
+
+        // 更新UI
+        function updateUI() {
+            // 更新生命条
+            const healthPercent = gameState.health / config.health.max * 100;
+            healthBar.style.width = `${healthPercent}%`;
+            
+            // 更新生命条颜色
+            if (healthPercent > 70) {
+                healthBar.style.background = 'linear-gradient(to right, #2ecc71, #27ae60)';
+            } else if (healthPercent > 40) {
+                healthBar.style.background = 'linear-gradient(to right, #f39c12, #e67e22)';
+            } else if (healthPercent > 20) {
+                healthBar.style.background = 'linear-gradient(to right, #e74c3c, #d35400)';
+            } else {
+                healthBar.style.background = 'linear-gradient(to right, #c0392b, #a93226)';
+            }
+            
+            // 更新金币计数
+            coinCountElement.textContent = gameState.coins;
+        }
+
+        // 游戏主循环
+        function gameLoop(timestamp) {
+            if (!gameState.lastTime) gameState.lastTime = timestamp;
+            const deltaTime = timestamp - gameState.lastTime;
+            gameState.lastTime = timestamp;
+            
+            if (gameState.running && !gameState.paused && !gameState.gameOver) {
+                // 更新游戏对象
+                updatePlayer();
+                updateAnimals();
+                checkCollisions();
+                updateCollectEffects();
+                
+                // 绘制游戏
+                draw();
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 游戏结束
+        function gameOver() {
+            gameState.running = false;
+            gameState.gameOver = true;
+            
+            finalScoreElement.textContent = `金币: ${gameState.coins}`;
+            gameOverScreen.classList.remove('hidden');
+        }
+
+        // 暂停游戏
+        function pauseGame() {
+            if (gameState.running && !gameState.gameOver) {
+                gameState.paused = true;
+                pauseScreen.classList.remove('hidden');
+                pauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            }
+        }
+
+        // 继续游戏
+        function resumeGame() {
+            if (gameState.running) {
+                gameState.paused = false;
+                pauseScreen.classList.add('hidden');
+                pauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            }
+        }
+
+        // 事件监听器
+        startBtn.addEventListener('click', () => {
+            initGame();
+            startScreen.classList.add('hidden');
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            if (gameState.paused) {
+                resumeGame();
+            } else {
+                pauseGame();
+            }
+        });
+
+        resumeBtn.addEventListener('click', resumeGame);
+
+        restartBtn.addEventListener('click', () => {
+            initGame();
+            pauseScreen.classList.add('hidden');
+        });
+
+        playAgainBtn.addEventListener('click', () => {
+            initGame();
+            gameOverScreen.classList.add('hidden');
+        });
+
+        // 键盘控制
+        document.addEventListener('keydown', (e) => {
+            if (keys.hasOwnProperty(e.key)) {
+                keys[e.key] = true;
+                e.preventDefault();
+            }
+            
+            // 空格键暂停/继续
+            if (e.key === ' ' || e.key === 'Spacebar') {
+                if (gameState.paused) {
+                    resumeGame();
+                } else {
+                    pauseGame();
+                }
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (keys.hasOwnProperty(e.key)) {
+                keys[e.key] = false;
+                e.preventDefault();
+            }
+        });
+
+        // 触摸控制
+        leftBtn.addEventListener('touchstart', () => keys.ArrowLeft = true);
+        leftBtn.addEventListener('touchend', () => keys.ArrowLeft = false);
+        leftBtn.addEventListener('mousedown', () => keys.ArrowLeft = true);
+        leftBtn.addEventListener('mouseup', () => keys.ArrowLeft = false);
+        leftBtn.addEventListener('mouseleave', () => keys.ArrowLeft = false);
+
+        rightBtn.addEventListener('touchstart', () => keys.ArrowRight = true);
+        rightBtn.addEventListener('touchend', () => keys.ArrowRight = false);
+        rightBtn.addEventListener('mousedown', () => keys.ArrowRight = true);
+        rightBtn.addEventListener('mouseup', () => keys.ArrowRight = false);
+        rightBtn.addEventListener('mouseleave', () => keys.ArrowRight = false);
+
+        upBtn.addEventListener('touchstart', () => keys.ArrowUp = true);
+        upBtn.addEventListener('touchend', () => keys.ArrowUp = false);
+        upBtn.addEventListener('mousedown', () => keys.ArrowUp = true);
+        upBtn.addEventListener('mouseup', () => keys.ArrowUp = false);
+        upBtn.addEventListener('mouseleave', () => keys.ArrowUp = false);
+
+        downBtn.addEventListener('touchstart', () => keys.ArrowDown = true);
+        downBtn.addEventListener('touchend', () => keys.ArrowDown = false);
+        downBtn.addEventListener('mousedown', () => keys.ArrowDown = true);
+        downBtn.addEventListener('mouseup', () => keys.ArrowDown = false);
+        downBtn.addEventListener('mouseleave', () => keys.ArrowDown = false);
+
+        // 防止上下文菜单
+        document.addEventListener('contextmenu', (e) => {
+            if (e.target.nodeName === 'CANVAS') {
+                e.preventDefault();
+            }
+        });
+
+        // 启动游戏循环
+        requestAnimationFrame(gameLoop);
+
+        // 初始调整画布大小
+        resizeCanvas();
+    </script>
+</body>
+</html>
